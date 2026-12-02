@@ -997,7 +997,7 @@ async function loadIdeas() {
     const response = await fetch(API_URL, {
       cache: 'no-store',
       redirect: 'follow',
-      signal: AbortSignal.timeout(10000)
+      signal: AbortSignal.timeout(30000)
     });
     if(!response.ok) throw new Error(`HTTP ${response.status}`);
     const data=await response.json();
