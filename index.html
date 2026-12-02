@@ -282,6 +282,33 @@
         </div>
       </div>
 
+      <!-- 콘텐츠 검색 및 상태별 필터 -->
+<div class="draft-toolbar">
+
+  <input
+    type="search"
+    id="draftSearch"
+    class="draft-search"
+    placeholder="제목 또는 키워드로 검색"
+    aria-label="콘텐츠 검색"
+    oninput="renderDraft()"
+  >
+
+  <select
+    id="draftStatusFilter"
+    class="draft-status-filter"
+    aria-label="발행 상태 필터"
+    onchange="renderDraft()"
+  >
+    <option value="all">전체</option>
+    <option value="초안">초안</option>
+    <option value="검증중">검증 중</option>
+    <option value="발행대기">발행 대기</option>
+    <option value="발행완료">발행 완료</option>
+  </select>
+
+</div>
+      
       <div id="draftCard"></div>
       <div id="draftEmpty" class="empty-card">아직 저장된 초안이 없어요.</div>
     </section>
