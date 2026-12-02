@@ -895,6 +895,8 @@ function renderLiveTopics() {
 
   list.innerHTML = liveTopics.map((t, index) => {
     const grade = String(t.grade || 'B').toUpperCase();
+    
+    const existing = findExistingTopic(t.title);
 
     const sourceLink = t.source_url
       ? `<a class="source-link" href="${escapeHtml(t.source_url)}" target="_blank" rel="noopener noreferrer">출처 확인 ↗</a>`
