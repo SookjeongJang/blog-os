@@ -994,7 +994,11 @@ async function loadIdeas() {
   document.getElementById('ideasLoading').classList.remove('hidden');
 
   try {
-    const response=await fetch(API_URL,{cache:'no-store',redirect:'follow'});
+    const response = await fetch(API_URL, {
+      cache: 'no-store',
+      redirect: 'follow',
+      signal: AbortSignal.timeout(10000)
+    });
     if(!response.ok) throw new Error(`HTTP ${response.status}`);
     const data=await response.json();
 
