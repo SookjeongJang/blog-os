@@ -483,6 +483,7 @@ function updateCurrentDraftStatus(status) {
 }
 function renderDraft() {
   renderDashboardStats();
+  renderLiveTopics();
   
   const card = document.getElementById('draftCard');
   const empty = document.getElementById('draftEmpty');
@@ -940,13 +941,48 @@ function renderLiveTopics() {
 
         ${verification}
 
+
         <div class="topic-actions">
-          <button
-            class="small-btn primary"
-            onclick="writeLiveTopic(${index})"
-          >
-            이 주제로 초안 만들기
-          </button>
+          ${
+            existing
+              ? existing.status === '발행완료'
+                ? `
+                  <span class="tag">✓ 발행 완료</span>
+        
+                  ${
+                    existing.publishedUrl
+                      ? `
+                        <a
+                          class="small-btn"
+                          href="${escapeHtml(existing.publishedUrl)}"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          기존 발행 글 보기 ↗
+                        </a>
+                      `
+                      : ''
+                  }
+                `
+                : `
+                  <span class="tag">✏️ 작성 중</span>
+        
+                  <button
+                    class="small-btn primary"
+                    onclick="continueDraft('${existing.id}')"
+                  >
+                    이어서 작성하기
+                  </button>
+                `
+              : `
+                <button
+                  class="small-btn primary"
+                  onclick="writeLiveTopic(${index})"
+                >
+                  이 주제로 초안 만들기
+                </button>
+              `
+          }
         </div>
       </article>
     `;
