@@ -72,11 +72,24 @@ function ideaCard(i) {
   </article>`;
 }
 
+/* 홈 화면 운영 현황 통계 */
+function renderDashboardStats() {
+  document.getElementById('ideaCount').textContent =
+    liveTopics.length;
+
+  document.getElementById('waitingCount').textContent =
+    drafts.filter(item =>
+      item.status !== '발행완료'
+    ).length;
+
+  document.getElementById('priorityCount').textContent =
+    drafts.filter(item =>
+      item.status === '발행완료'
+    ).length;
+}
 function renderIdeas() {
   const sorted=[...ideas].sort((a,b)=>a.priority-b.priority||a.title.localeCompare(b.title,'ko'));
-  document.getElementById('ideaCount').textContent=ideas.length;
-  document.getElementById('waitingCount').textContent=ideas.filter(i=>i.status==='대기').length;
-  document.getElementById('priorityCount').textContent=ideas.filter(i=>i.priority===1).length;
+  renderDashboardStats();
 
   const filtered=activeCategory==='전체'?sorted:sorted.filter(i=>i.category===activeCategory);
   document.getElementById('allIdeas').innerHTML=filtered.map(ideaCard).join('')||'<div class="empty-card">해당 카테고리의 글감이 없어요.</div>';
