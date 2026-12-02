@@ -70,7 +70,7 @@ h1,h2,h3,p{margin-top:0} h1{font-size:28px;margin-bottom:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 .preview-card{background:var(--card-strong);border-radius:20px;padding:22px}.preview-card h2{line-height:1.35}.preview-point{color:var(--muted)}
 .preview-html{line-height:1.75}.preview-html table{width:100%;border-collapse:collapse;display:block;overflow:auto}.preview-html th,.preview-html td{border:1px solid var(--line);padding:8px}
-.bottom-nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(calc(100% - 28px),500px);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;border:1px solid var(--line);border-radius:22px;background:rgba(15,20,42,.88);backdrop-filter:blur(24px);box-shadow:var(--shadow)}
+.bottom-nav{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:min(calc(100% - 28px),500px);display:grid;grid-template-columns:repeat(3,1fr);padding:8px;border:1px solid var(--line);border-radius:22px;background:rgba(15,20,42,.88);backdrop-filter:blur(24px);box-shadow:var(--shadow);z-index:1000}
 body.light .bottom-nav{background:rgba(255,255,255,.9)}
 .nav-item{border:none;background:transparent;color:var(--muted);display:grid;gap:4px;place-items:center;padding:8px;border-radius:15px}.nav-item.active{background:var(--card-strong);color:var(--text)}
 .nav-item span{font-size:19px}.nav-item small{font-size:10px;font-weight:700}
