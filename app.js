@@ -990,7 +990,7 @@ async function findLiveTopics() {
 }
 
 async function loadIdeas() {
-  document.getElementById('homeLoading').classList.remove('hidden');
+  document.getElementById('homeLoading').classList.add('hidden');
   document.getElementById('ideasLoading').classList.remove('hidden');
 
   try {
