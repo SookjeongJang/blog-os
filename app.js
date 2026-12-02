@@ -456,13 +456,16 @@ function saveDraft() {
     currentDraftId = newDraft.id;
   }
 
-  localStorage.setItem(
+   localStorage.setItem(
     'blogos_drafts',
     JSON.stringify(drafts)
   );
 
+  renderDraft();
+
   showToast('초안을 저장했어요');
 }
+
 function updateCurrentDraftStatus(status) {
   if (!currentDraftId) return;
 
