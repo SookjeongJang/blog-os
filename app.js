@@ -852,6 +852,23 @@ function hideTopicError() {
   document.getElementById('topicError').classList.add('hidden');
 }
 
+/* 기존 초안 및 발행글 중복 확인 */
+function findExistingTopic(title) {
+  const normalize = text =>
+    String(text || '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]/gu, '');
+
+  const target = normalize(title);
+
+  if (!target) return null;
+
+  return drafts.find(item =>
+    normalize(item.title) === target
+  ) || null;
+}
+
 function renderLiveTopics() {
   renderDashboardStats();
     
