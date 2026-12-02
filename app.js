@@ -499,11 +499,44 @@ function renderDraft() {
 
   empty.classList.add('hidden');
 
-  const sortedDrafts = [...drafts].sort(
-    (a, b) =>
-      new Date(b.updatedAt || 0) -
-      new Date(a.updatedAt || 0)
-  );
+/* 콘텐츠 검색 및 상태별 필터 */
+const keyword = (
+  document.getElementById('draftSearch')?.value || ''
+).trim().toLowerCase();
+
+const statusFilter =
+  document.getElementById('draftStatusFilter')?.value || 'all';
+
+const filteredDrafts = drafts.filter(item => {
+  const searchText = [
+    item.title,
+    item.category,
+    item.point
+  ].join(' ').toLowerCase();
+
+  const matchesKeyword = searchText.includes(keyword);
+
+  const matchesStatus =
+    statusFilter === 'all' ||
+    (item.status || '초안') === statusFilter;
+
+  return matchesKeyword && matchesStatus;
+});
+
+const sortedDrafts = [...filteredDrafts].sort(
+  (a, b) =>
+    new Date(b.updatedAt || 0) -
+    new Date(a.updatedAt || 0)
+);
+
+if (!sortedDrafts.length) {
+  card.innerHTML = `
+    <div class="idea-card" style="text-align:center;padding:30px">
+      <p>검색 조건에 맞는 글이 없어요.</p>
+    </div>
+  `;
+  return;
+}
 
   card.innerHTML = sortedDrafts.map(item => {
     const updated = item.updatedAt
