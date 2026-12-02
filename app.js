@@ -906,6 +906,54 @@ function findExistingTopic(title) {
   ) || null;
 }
 
+/* 유사 제목 중복 감지 */
+function findSimilarTopic(title) {
+  const getWords = text =>
+    String(text || '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+      .split(/\s+/)
+      .filter(word =>
+        word.length >= 2 &&
+        !/^\d+(년|월|일)?$/.test(word) &&
+        !['방법', '정리', '총정리', '알아보기', '및', '가이드'].includes(word)
+      );
+
+  const targetWords = new Set(getWords(title));
+
+  if (targetWords.size < 2) return null;
+
+  let bestMatch = null;
+  let bestScore = 0;
+
+  drafts.forEach(item => {
+    const existingWords = new Set(getWords(item.title));
+
+    const commonWords = [...targetWords].filter(
+      word => existingWords.has(word)
+    );
+
+    const score =
+      (2 * commonWords.length) /
+      (targetWords.size + existingWords.size);
+
+    if (
+      commonWords.length >= 2 &&
+      score >= 0.6 &&
+      score > bestScore
+    ) {
+      bestScore = score;
+      bestMatch = {
+        ...item,
+        similarity: Math.round(score * 100)
+      };
+    }
+  });
+
+  return bestMatch;
+}
+
 function renderLiveTopics() {
   renderDashboardStats();
     
