@@ -482,6 +482,8 @@ function updateCurrentDraftStatus(status) {
   );
 }
 function renderDraft() {
+  renderDashboardStats();
+  
   const card = document.getElementById('draftCard');
   const empty = document.getElementById('draftEmpty');
 
@@ -851,6 +853,8 @@ function hideTopicError() {
 }
 
 function renderLiveTopics() {
+  renderDashboardStats();
+    
   const list = document.getElementById('liveTopics');
   const empty = document.getElementById('topicEmpty');
   const homeList = document.getElementById('topIdeas');
