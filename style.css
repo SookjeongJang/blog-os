@@ -737,3 +737,43 @@ body {
     padding: 8px 10px;
   }
 }
+
+/* 유사 제목 중복 안내 */
+.similar-topic-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid rgba(230,170,70,.35);
+  border-radius: 14px;
+  background: rgba(230,170,70,.08);
+}
+
+.similar-topic-notice strong {
+  color: #e6b45e;
+  font-size: 14px;
+}
+
+.similar-topic-notice small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.similar-topic-notice p {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+body.light .similar-topic-notice {
+  background: #fff9ed;
+  border-color: #ecd6aa;
+}
+
+body.light .similar-topic-notice strong {
+  color: #956515;
+}
