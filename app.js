@@ -1794,3 +1794,30 @@ document
     'click',
     fixVerifiedFacts
   );
+
+/* 맨 위로 이동 버튼 작동 */
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+if (scrollTopBtn) {
+  function updateScrollTopButton() {
+    scrollTopBtn.classList.toggle(
+      'hidden',
+      window.scrollY < 400
+    );
+  }
+
+  window.addEventListener(
+    'scroll',
+    updateScrollTopButton,
+    { passive: true }
+  );
+
+  scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant'
+    });
+  });
+
+  updateScrollTopButton();
+}
