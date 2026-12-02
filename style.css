@@ -678,3 +678,62 @@ body {
 .scroll-top-btn:hover {
   opacity: .85;
 }
+
+/* 콘텐츠 검색 및 상태별 필터 */
+.draft-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.draft-search,
+.draft-status-filter {
+  min-width: 0;
+  height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-strong);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.draft-search {
+  flex: 1;
+  width: 100%;
+}
+
+.draft-search::placeholder {
+  color: var(--muted);
+}
+
+.draft-status-filter {
+  flex-shrink: 0;
+  width: 110px;
+  cursor: pointer;
+}
+
+.draft-status-filter option {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.draft-search:focus,
+.draft-status-filter:focus {
+  border-color: var(--accent);
+}
+
+@media (max-width: 480px) {
+  .draft-toolbar {
+    gap: 8px;
+  }
+
+  .draft-search,
+  .draft-status-filter {
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+}
