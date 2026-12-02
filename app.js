@@ -278,9 +278,29 @@ const candidates = [
     text.length <= 120
   );
 
-  // 중복 제거
-  const ideas = [...new Set(candidates)].slice(0, 3);
+// 중복 제거 및 이미 발행된 글 제외
+const normalizeTitle = title =>
+  String(title || '')
+    .trim()
+    .replace(/\s+/g, '')
+    .toLowerCase();
 
+const publishedTitles = new Set(
+  drafts
+    .filter(item =>
+      item.status === '발행완료' &&
+      item.publishedUrl
+    )
+    .map(item => normalizeTitle(item.title))
+);
+
+const ideas = [...new Set(candidates)]
+  .filter(title =>
+    !publishedTitles.has(normalizeTitle(title))
+  )
+  .slice(0, 3);
+
+  
   if (!ideas.length) {
     list.innerHTML = '';
     box.classList.add('hidden');
