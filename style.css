@@ -640,3 +640,19 @@ body.light .bottom-nav{background:rgba(255,255,255,.9)}
     white-space: normal;
   }
 }
+
+/* 하단 메뉴 화면 고정 */
+.bottom-nav {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 520px;
+  z-index: 1000;
+}
+
+/* 하단 메뉴에 본문이 가려지지 않도록 여백 확보 */
+body {
+  padding-bottom: 120px;
+}
