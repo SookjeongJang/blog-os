@@ -656,3 +656,25 @@ body.light .bottom-nav{background:rgba(255,255,255,.9)}
 body {
   padding-bottom: 120px;
 }
+
+/* 맨 위로 이동 버튼 */
+.scroll-top-btn {
+  position: fixed;
+  right: max(18px, calc((100% - 820px) / 2));
+  bottom: 110px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  z-index: 1001;
+  cursor: pointer;
+}
+
+.scroll-top-btn:hover {
+  opacity: .85;
+}
