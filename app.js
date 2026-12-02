@@ -1028,7 +1028,47 @@ function renderLiveTopics() {
         </div>
 
         ${verification}
+        ${
+          similar
+            ? `
+              <div class="similar-topic-notice">
+                <strong>⚠ 비슷한 주제의 글이 있어요.</strong>
 
+                <small>제목 유사도 ${similar.similarity}%</small>
+
+                <p>${escapeHtml(similar.title)}</p>
+
+                <div class="tag-row">
+                  <span class="tag">
+                    ${escapeHtml(similar.status || '초안')}
+                  </span>
+                </div>
+
+                ${
+                  similar.status === '발행완료' && similar.publishedUrl
+                    ? `
+                      <a
+                        class="small-btn"
+                        href="${escapeHtml(similar.publishedUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        기존 발행 글 보기 ↗
+                      </a>
+                    `
+                    : `
+                      <button
+                        class="small-btn"
+                        onclick="continueDraft('${similar.id}')"
+                      >
+                        기존 글 확인하기
+                      </button>
+                    `
+                }
+              </div>
+            `
+            : ''
+        }
 
         <div class="topic-actions">
           ${
@@ -1036,7 +1076,7 @@ function renderLiveTopics() {
               ? existing.status === '발행완료'
                 ? `
                   <span class="tag">✓ 발행 완료</span>
-        
+
                   ${
                     existing.publishedUrl
                       ? `
@@ -1054,7 +1094,7 @@ function renderLiveTopics() {
                 `
                 : `
                   <span class="tag">✏️ 작성 중</span>
-        
+
                   <button
                     class="small-btn primary"
                     onclick="continueDraft('${existing.id}')"
@@ -1071,7 +1111,7 @@ function renderLiveTopics() {
                 </button>
               `
           }
-        </div>
+                </div>
       </article>
     `;
   }).join('');
