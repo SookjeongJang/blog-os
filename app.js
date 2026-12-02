@@ -77,7 +77,6 @@ function renderIdeas() {
   document.getElementById('ideaCount').textContent=ideas.length;
   document.getElementById('waitingCount').textContent=ideas.filter(i=>i.status==='대기').length;
   document.getElementById('priorityCount').textContent=ideas.filter(i=>i.priority===1).length;
-  document.getElementById('topIdeas').innerHTML=sorted.slice(0,3).map(ideaCard).join('')||'<div class="empty-card">아직 오늘의 글감이 없어요.</div>';
 
   const filtered=activeCategory==='전체'?sorted:sorted.filter(i=>i.category===activeCategory);
   document.getElementById('allIdeas').innerHTML=filtered.map(ideaCard).join('')||'<div class="empty-card">해당 카테고리의 글감이 없어요.</div>';
@@ -841,12 +840,22 @@ function hideTopicError() {
 function renderLiveTopics() {
   const list = document.getElementById('liveTopics');
   const empty = document.getElementById('topicEmpty');
+  const homeList = document.getElementById('topIdeas');
 
   if (!Array.isArray(liveTopics) || !liveTopics.length) {
-    list.innerHTML = '';
-    empty.classList.remove('hidden');
-    return;
+  list.innerHTML = '';
+  empty.classList.remove('hidden');
+
+  if (homeList) {
+    homeList.innerHTML = `
+      <div class="empty-card">
+        🔥 최신 글감 찾기를 눌러 새로운 글감을 찾아보세요.
+      </div>
+    `;
   }
+
+  return;
+}
 
   empty.classList.add('hidden');
 
@@ -906,6 +915,11 @@ function renderLiveTopics() {
       </article>
     `;
   }).join('');
+
+  // 홈 화면에도 최신 글감 표시
+  if (homeList) {
+    homeList.innerHTML = list.innerHTML;
+  }
 }
 
 window.writeLiveTopic = function(index) {
