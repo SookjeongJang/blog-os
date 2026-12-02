@@ -38,7 +38,7 @@ function showView(view) {
   });
 
   if (view === 'content') renderDraft();
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
 function escapeHtml(v) {
