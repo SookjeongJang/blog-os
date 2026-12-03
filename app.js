@@ -1190,8 +1190,18 @@ async function findLiveTopics() {
 }
 
 async function loadIdeas() {
+  const btn = document.getElementById('loadSheetBtn');
+
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  btn.textContent = '불러오는 중...';
+
   document.getElementById('homeLoading').classList.add('hidden');
   document.getElementById('ideasLoading').classList.remove('hidden');
+
+  document.getElementById('systemStatusText').textContent =
+    'Google Sheets에 연결하고 있어요';
 
   try {
     const response = await fetch(API_URL, {
@@ -1199,25 +1209,48 @@ async function loadIdeas() {
       redirect: 'follow',
       signal: AbortSignal.timeout(30000)
     });
-    if(!response.ok) throw new Error(`HTTP ${response.status}`);
-    const data=await response.json();
 
-    ideas=(Array.isArray(data)?data:[])
-      .filter(row=>Object.values(row).some(v=>String(v??'').trim()))
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data)) {
+      throw new Error('올바른 글감 데이터가 아닙니다.');
+    }
+
+    ideas = data
+      .filter(row => Object.values(row).some(v => String(v ?? '').trim()))
       .map(normalizeIdea);
 
     renderIdeas();
-    document.getElementById('statusDot').className='status-dot good';
-    document.getElementById('systemStatusText').textContent='Google Sheets와 정상 연결됐어요';
-  } catch(error) {
+
+    document.getElementById('statusDot').className =
+      'status-dot good';
+
+    document.getElementById('systemStatusText').textContent =
+      '기획 글감을 정상적으로 불러왔어요';
+
+  } catch (error) {
     console.error(error);
-    ideas=[];
+
     renderIdeas();
-    document.getElementById('statusDot').className='status-dot bad';
-    document.getElementById('systemStatusText').textContent='Google Sheets 연결을 확인해 주세요';
+
+    document.getElementById('statusDot').className =
+      'status-dot bad';
+
+    document.getElementById('systemStatusText').textContent =
+      '시트 연결 실패 · 기존 글감 유지';
+
+    alert('구글 시트에 연결하지 못했어요.\n잠시 후 다시 시도해 주세요.');
+
   } finally {
     document.getElementById('homeLoading').classList.add('hidden');
     document.getElementById('ideasLoading').classList.add('hidden');
+
+    btn.disabled = false;
+    btn.textContent = '↻ 시트 불러오기';
   }
 }
 
@@ -2157,3 +2190,7 @@ async function importBackup(event) {
     input.value = '';
   }
 }
+
+/* 기획 글감 수동 불러오기 */
+document.getElementById('loadSheetBtn')
+  .addEventListener('click', loadIdeas);
