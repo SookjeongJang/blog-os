@@ -1,6 +1,6 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwCOyxrS93IRXDM-bKdmVeo2okUo_CudJx5GD0USHVZfy2JXOeLPEfOXdEMjvQpq89TPg/exec";
 
-let ideas = [];
+let ideas = JSON.parse(localStorage.getItem('blogos_planned_ideas') || '[]');
 let activeCategory = '전체';
 let drafts = JSON.parse(localStorage.getItem('blogos_drafts') || '[]');
 let currentDraftId = null;
@@ -1223,7 +1223,10 @@ async function loadIdeas() {
     ideas = data
       .filter(row => Object.values(row).some(v => String(v ?? '').trim()))
       .map(normalizeIdea);
-
+    
+    /* 기획 글감 자동 저장 */
+    localStorage.setItem('blogos_planned_ideas', JSON.stringify(ideas));
+    
     renderIdeas();
 
     document.getElementById('statusDot').className =
