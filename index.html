@@ -282,6 +282,33 @@
         </div>
       </div>
 
+      <!-- 콘텐츠 백업 및 복원 -->
+<div class="backup-toolbar">
+
+  <button
+    class="small-btn"
+    onclick="exportBackup()"
+  >
+    ↓ 백업 파일 저장
+  </button>
+
+  <button
+    class="small-btn"
+    onclick="document.getElementById('backupFileInput').click()"
+  >
+    ↑ 백업 파일 복원
+  </button>
+
+  <input
+    type="file"
+    id="backupFileInput"
+    accept=".json,application/json"
+    onchange="importBackup(event)"
+    hidden
+  >
+
+</div>
+      
       <!-- 콘텐츠 검색 및 상태별 필터 -->
 <div class="draft-toolbar">
 
