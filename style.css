@@ -808,3 +808,48 @@ body.light .similar-topic-notice strong {
 .backup-toolbar input[hidden] {
   display: none;
 }
+
+/* 나의 기획 글감 */
+#ideasPanel .section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.planning-description {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 4px 0 18px;
+}
+
+#loadSheetBtn {
+  min-height: 40px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-strong);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#loadSheetBtn:hover {
+  border-color: var(--accent);
+}
+
+#loadSheetBtn:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  #loadSheetBtn {
+    padding: 9px 11px;
+    font-size: 11px;
+  }
+}
