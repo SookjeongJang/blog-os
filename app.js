@@ -560,6 +560,7 @@ function updateCurrentDraftStatus(status) {
 function renderDraft() {
   renderDashboardStats();
   renderLiveTopics();
+  renderIdeas();
   
   const card = document.getElementById('draftCard');
   const empty = document.getElementById('draftEmpty');
