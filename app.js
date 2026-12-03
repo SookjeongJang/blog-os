@@ -1271,7 +1271,15 @@ if(localStorage.getItem('blogos_theme')==='light') document.body.classList.add('
 
 renderDraft();
 renderLiveTopics();
-loadIdeas();
+
+/* 기획 글감 초기 화면 설정 */
+document.getElementById('homeLoading').classList.add('hidden');
+document.getElementById('ideasLoading').classList.add('hidden');
+
+document.getElementById('systemStatusText').textContent =
+  '기획 글감은 필요할 때 불러오세요';
+
+renderIdeas();
 
 document.getElementById('copyTitleBtn')?.addEventListener('click', async () => {
   const title = document.getElementById('writerTitle')?.value || '';
