@@ -58,17 +58,90 @@ function normalizeIdea(row,index) {
 }
 
 function ideaCard(i) {
+  const existing = findExistingTopic(i.title);
+  const similar = existing ? null : findSimilarTopic(i.title);
+
+  const status = existing
+    ? (existing.status || '초안')
+    : '미작성';
+
+  let action = `
+    <button class="small-btn primary"
+      onclick="startWriting(${i.id})">
+      글 작성
+    </button>`;
+
+  if (existing && existing.id) {
+    if (
+      existing.status === '발행완료' &&
+      existing.publishedUrl
+    ) {
+      action = `
+        <a class="small-btn"
+          href="${escapeHtml(existing.publishedUrl)}"
+          target="_blank"
+          rel="noopener noreferrer">
+          발행 글 보기 ↗
+        </a>`;
+    } else {
+      const buttonText =
+        status === '검증중' ? '이어서 검증' :
+        status === '발행대기' ? '발행 준비' :
+        '이어서 작성';
+
+      action = `
+        <button class="small-btn primary"
+          onclick="continueDraft(${existing.id})">
+          ${buttonText}
+        </button>`;
+    }
+  }
+
+  const similarNotice = similar
+    ? `<div class="similar-topic-notice">
+        ⚠️ 유사한 제목이 있어요 (${similar.similarity}%)
+        <br>
+        ${escapeHtml(similar.title)}
+        <br>
+        상태: ${escapeHtml(similar.status || '초안')}
+      </div>`
+    : '';
+
   return `<article class="idea-card">
     <div class="idea-top">
       <div>
-        <div class="tag-row"><span class="tag">${escapeHtml(i.category)}</span><span class="tag">${escapeHtml(i.status)}</span></div>
+        <div class="tag-row">
+          <span class="tag">
+            ${escapeHtml(i.category)}
+          </span>
+          <span class="tag">
+            ${escapeHtml(status)}
+          </span>
+        </div>
+
         <h4>${escapeHtml(i.title)}</h4>
-        ${i.subtitle?`<div class="subtitle">${escapeHtml(i.subtitle)}</div>`:''}
+
+        ${i.subtitle
+          ? `<div class="subtitle">
+              ${escapeHtml(i.subtitle)}
+            </div>`
+          : ''}
       </div>
-      <div class="priority">${i.priority===99?'-':i.priority}</div>
+
+      <div class="priority">
+        ${i.priority === 99 ? '-' : i.priority}
+      </div>
     </div>
-    <p>${escapeHtml(i.point||'핵심 포인트가 아직 입력되지 않았어요.')}</p>
-    <button class="small-btn primary" onclick="startWriting(${i.id})">작성하기</button>
+
+    <p>${escapeHtml(
+      i.point || '핵심 포인트가 아직 입력되지 않았어요.'
+    )}</p>
+
+    ${similarNotice}
+
+    <div class="topic-actions">
+      ${action}
+    </div>
   </article>`;
 }
 
