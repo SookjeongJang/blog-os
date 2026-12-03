@@ -1998,8 +1998,9 @@ function exportBackup() {
     version: 1,
     exportedAt: new Date().toISOString(),
     drafts: drafts,
-    liveTopics: liveTopics
-  };
+    liveTopics: liveTopics,
+    plannedIdeas: ideas
+ };
 
   const json = JSON.stringify(backupData, null, 2);
 
