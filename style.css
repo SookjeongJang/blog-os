@@ -777,3 +777,34 @@ body.light .similar-topic-notice {
 body.light .similar-topic-notice strong {
   color: #956515;
 }
+
+/* 콘텐츠 백업 및 복원 */
+.backup-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.backup-toolbar .small-btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card-strong);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.backup-toolbar .small-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.backup-toolbar input[hidden] {
+  display: none;
+}
