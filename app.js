@@ -1946,3 +1946,40 @@ if (scrollTopBtn) {
 
   updateScrollTopButton();
 }
+
+/* Blog OS 데이터 백업 */
+function exportBackup() {
+  const backupData = {
+    app: 'Blog OS',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    drafts: drafts,
+    liveTopics: liveTopics
+  };
+
+  const json = JSON.stringify(backupData, null, 2);
+
+  const blob = new Blob([json], {
+    type: 'application/json;charset=utf-8'
+  });
+
+  const url = URL.createObjectURL(blob);
+
+  const now = new Date();
+  const date = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-');
+
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download = `BlogOS_Backup_${date}.json`;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
