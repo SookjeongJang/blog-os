@@ -2042,12 +2042,23 @@ async function importBackup(event) {
 
     // 백업 파일 기본 검증
     if (
+      !backup ||
       backup.app !== 'Blog OS' ||
       backup.version !== 1 ||
       !Array.isArray(backup.drafts) ||
       !Array.isArray(backup.liveTopics)
     ) {
       throw new Error('올바른 Blog OS 백업 파일이 아닙니다.');
+    }
+
+    // 이전 백업 파일 호환
+    const plannedIdeas =
+      backup.plannedIdeas === undefined
+        ? []
+        : backup.plannedIdeas;
+
+    if (!Array.isArray(plannedIdeas)) {
+      throw new Error('기획 글감 데이터 형식이 올바르지 않습니다.');
     }
 
     // 콘텐츠 및 글감 검증
@@ -2060,7 +2071,8 @@ async function importBackup(event) {
 
     if (
       !backup.drafts.every(validItem) ||
-      !backup.liveTopics.every(validItem)
+      !backup.liveTopics.every(validItem) ||
+      !plannedIdeas.every(validItem)
     ) {
       throw new Error('백업 데이터 형식이 올바르지 않습니다.');
     }
@@ -2113,8 +2125,29 @@ async function importBackup(event) {
       }
     });
 
+    // 기획 글감 중복 방지
+    const mergedIdeas = [...ideas];
+
+    let addedIdeas = 0;
+
+    plannedIdeas.forEach(item => {
+      const exists = mergedIdeas.some(current =>
+        normalize(current.title) ===
+        normalize(item.title)
+      );
+
+      if (!exists) {
+        mergedIdeas.push(item);
+        addedIdeas++;
+      }
+    });
+
     // 추가할 데이터가 없는 경우
-    if (addedDrafts === 0 && addedTopics === 0) {
+    if (
+      addedDrafts === 0 &&
+      addedTopics === 0 &&
+      addedIdeas === 0
+    ) {
       alert(
         '이미 모든 데이터가 저장되어 있어요.\n' +
         '중복 데이터는 추가하지 않았습니다.'
@@ -2127,7 +2160,8 @@ async function importBackup(event) {
       '백업 파일을 복원할까요?\n\n' +
       `추가할 콘텐츠: ${addedDrafts}개\n` +
       `기존 콘텐츠 유지: ${skippedDrafts}개\n` +
-      `추가할 AI 글감: ${addedTopics}개\n\n` +
+      `추가할 AI 글감: ${addedTopics}개\n` +
+      `추가할 기획 글감: ${addedIdeas}개\n\n` +
       '현재 저장된 데이터는 삭제하지 않습니다.\n' +
       '직접 생성한 신뢰할 수 있는 백업만 복원하세요.'
     );
@@ -2143,6 +2177,10 @@ async function importBackup(event) {
       'blogos_live_topics'
     );
 
+    const oldIdeas = localStorage.getItem(
+      'blogos_planned_ideas'
+    );
+
     // 복원 전 백업 파일 다운로드
     exportBackup();
 
@@ -2156,6 +2194,11 @@ async function importBackup(event) {
       localStorage.setItem(
         'blogos_live_topics',
         JSON.stringify(mergedTopics)
+      );
+
+      localStorage.setItem(
+        'blogos_planned_ideas',
+        JSON.stringify(mergedIdeas)
       );
 
     } catch (storageError) {
@@ -2178,6 +2221,15 @@ async function importBackup(event) {
         );
       }
 
+      if (oldIdeas === null) {
+        localStorage.removeItem('blogos_planned_ideas');
+      } else {
+        localStorage.setItem(
+          'blogos_planned_ideas',
+          oldIdeas
+        );
+      }
+
       throw storageError;
     }
 
@@ -2185,7 +2237,8 @@ async function importBackup(event) {
     alert(
       '백업 복원이 완료되었어요!\n\n' +
       `콘텐츠 ${addedDrafts}개 추가\n` +
-      `AI 글감 ${addedTopics}개 추가`
+      `AI 글감 ${addedTopics}개 추가\n` +
+      `기획 글감 ${addedIdeas}개 추가`
     );
 
     window.location.reload();
