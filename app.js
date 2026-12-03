@@ -1983,3 +1983,177 @@ function exportBackup() {
 
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+/* Blog OS 백업 파일 복원 */
+async function importBackup(event) {
+  const input = event.target;
+  const file = input.files[0];
+
+  if (!file) return;
+
+  try {
+    const text = await file.text();
+    const backup = JSON.parse(text);
+
+    // 백업 파일 기본 검증
+    if (
+      backup.app !== 'Blog OS' ||
+      backup.version !== 1 ||
+      !Array.isArray(backup.drafts) ||
+      !Array.isArray(backup.liveTopics)
+    ) {
+      throw new Error('올바른 Blog OS 백업 파일이 아닙니다.');
+    }
+
+    // 콘텐츠 및 글감 검증
+    const validItem = item =>
+      item &&
+      typeof item === 'object' &&
+      !Array.isArray(item) &&
+      typeof item.title === 'string' &&
+      item.title.trim() !== '';
+
+    if (
+      !backup.drafts.every(validItem) ||
+      !backup.liveTopics.every(validItem)
+    ) {
+      throw new Error('백업 데이터 형식이 올바르지 않습니다.');
+    }
+
+    // 제목 비교용 함수
+    const normalize = value =>
+      String(value || '')
+        .normalize('NFKC')
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '');
+
+    // 현재 콘텐츠 유지
+    const mergedDrafts = [...drafts];
+
+    let addedDrafts = 0;
+    let skippedDrafts = 0;
+
+    backup.drafts.forEach(item => {
+      const exists = mergedDrafts.some(current => {
+        if (item.id && current.id) {
+          return item.id === current.id;
+        }
+
+        return normalize(item.title) ===
+          normalize(current.title);
+      });
+
+      if (exists) {
+        skippedDrafts++;
+      } else {
+        mergedDrafts.push(item);
+        addedDrafts++;
+      }
+    });
+
+    // 최신 글감 중복 방지
+    const mergedTopics = [...liveTopics];
+
+    let addedTopics = 0;
+
+    backup.liveTopics.forEach(item => {
+      const exists = mergedTopics.some(current =>
+        normalize(current.title) ===
+        normalize(item.title)
+      );
+
+      if (!exists) {
+        mergedTopics.push(item);
+        addedTopics++;
+      }
+    });
+
+    // 추가할 데이터가 없는 경우
+    if (addedDrafts === 0 && addedTopics === 0) {
+      alert(
+        '이미 모든 데이터가 저장되어 있어요.\n' +
+        '중복 데이터는 추가하지 않았습니다.'
+      );
+      return;
+    }
+
+    // 사용자 확인
+    const confirmed = confirm(
+      '백업 파일을 복원할까요?\n\n' +
+      `추가할 콘텐츠: ${addedDrafts}개\n` +
+      `기존 콘텐츠 유지: ${skippedDrafts}개\n` +
+      `추가할 AI 글감: ${addedTopics}개\n\n` +
+      '현재 저장된 데이터는 삭제하지 않습니다.\n' +
+      '직접 생성한 신뢰할 수 있는 백업만 복원하세요.'
+    );
+
+    if (!confirmed) return;
+
+    // 복원 전 기존 데이터 보관
+    const oldDrafts = localStorage.getItem(
+      'blogos_drafts'
+    );
+
+    const oldTopics = localStorage.getItem(
+      'blogos_live_topics'
+    );
+
+    // 복원 전 백업 파일 다운로드
+    exportBackup();
+
+    // 데이터 저장
+    try {
+      localStorage.setItem(
+        'blogos_drafts',
+        JSON.stringify(mergedDrafts)
+      );
+
+      localStorage.setItem(
+        'blogos_live_topics',
+        JSON.stringify(mergedTopics)
+      );
+
+    } catch (storageError) {
+      // 저장 실패 시 기존 데이터 복구
+      if (oldDrafts === null) {
+        localStorage.removeItem('blogos_drafts');
+      } else {
+        localStorage.setItem(
+          'blogos_drafts',
+          oldDrafts
+        );
+      }
+
+      if (oldTopics === null) {
+        localStorage.removeItem('blogos_live_topics');
+      } else {
+        localStorage.setItem(
+          'blogos_live_topics',
+          oldTopics
+        );
+      }
+
+      throw storageError;
+    }
+
+    // 저장된 데이터로 화면 다시 불러오기
+    alert(
+      '백업 복원이 완료되었어요!\n\n' +
+      `콘텐츠 ${addedDrafts}개 추가\n` +
+      `AI 글감 ${addedTopics}개 추가`
+    );
+
+    window.location.reload();
+
+  } catch (error) {
+    console.error('백업 복원 오류:', error);
+
+    alert(
+      '백업 복원에 실패했어요.\n' +
+      error.message
+    );
+
+  } finally {
+    input.value = '';
+  }
+}
