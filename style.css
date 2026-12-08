@@ -853,3 +853,16 @@ body.light .similar-topic-notice strong {
     font-size: 11px;
   }
 }
+
+
+/* 글감 카드 가로 넘침 방지 */
+#liveTopics,
+#liveTopics > *,
+#topIdeas,
+#topIdeas > * {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
