@@ -1028,6 +1028,19 @@ function findSimilarTopic(title) {
   return bestMatch;
 }
 
+
+function cleanTopicText(value) {
+  return String(value || '')
+    .replace(/\(\s*\[[^\]]*\]\(https?:\/\/[^\s)]+\)\s*\)/gi, '')
+    .replace(/\[[^\]]*\]\(https?:\/\/[^\s)]+\)/gi, '')
+    .replace(/\(\s*https?:\/\/[^\s)]+\s*\)/gi, '')
+    .replace(/https?:\/\/[^\s<>"')]+/gi, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+
 function renderLiveTopics() {
   renderDashboardStats();
     
@@ -1091,10 +1104,11 @@ function renderLiveTopics() {
         </div>
 
         <h4>${escapeHtml(t.title || '제목 없음')}</h4>
+          
+          <p class="topic-reason">
+            ${escapeHtml(cleanTopicText(t.reason))}
+          </p>
 
-        <p class="topic-reason">
-          ${escapeHtml(t.reason || '')}
-        </p>
 
         <div class="topic-source">
           ${t.source_name ? `출처: ${escapeHtml(t.source_name)} ` : ''}
