@@ -1250,40 +1250,37 @@ document
   renderNextPostIdeas();
 };
 
+
 async function findLiveTopics() {
   hideTopicError();
   setTopicLoading(true);
+
   const count = Number(document.getElementById('topicCount').value) || 3;
 
   try {
+    const mode = document.getElementById('topicMode')?.value || 'all';
 
+    const existingTitles = [...new Set(
+      [
+        ...drafts.map(item => item.title),
+        ...liveTopics.map(item => item.title)
+      ]
+        .filter(title => typeof title === 'string' && title.trim())
+        .map(title => title.trim())
+    )].slice(0, 100);
 
-        const mode = document.getElementById('topicMode')?.value || 'all';
-        
-        const existingTitles = [...new Set(
-          [
-            ...drafts.map(item => item.title),
-            ...liveTopics.map(item => item.title)
-          ]
-            .filter(title => typeof title === 'string' && title.trim())
-            .map(title => title.trim())
-        )].slice(0, 100);
-        
-        const response = await fetch('/api/topics', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({
-            count,
-            mode,
-            existingTitles
-          })
-        });
-
+    const response = await fetch('/api/topics', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        count,
+        mode,
+        existingTitles
+      })
     });
 
-
-    
     const data = await response.json().catch(() => ({}));
+
     if (!response.ok) throw new Error(data.error || `글감 검색 실패 (${response.status})`);
     if (!Array.isArray(data.topics)) throw new Error('글감 응답 형식이 올바르지 않아요.');
 
