@@ -1,3 +1,23 @@
+function cleanArticleHtml(html) {
+  return String(html || "")
+    .replace(/<!--[\s\S]*?-->|<[^>]*>|[^<]+/g, part => {
+      // HTML 태그와 광고 주석은 그대로 유지
+      if (part.startsWith("<")) return part;
+
+      // 본문에 노출된 마크다운 출처 제거
+      return part
+        .replace(/\(\s*\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)\s*\)/gi, "")
+        .replace(/\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)/gi, "")
+        .replace(/\([^()\s]+\.[a-z]{2,}\)\s*\(https?:\/\/[^\s)]+\)/gi, "")
+        .replace(/\(\s*https?:\/\/[^\s)]+\s*\)/gi, "")
+        .replace(/https?:\/\/[^\s<>"')]+/gi, "")
+        .replace(/\(\s*\)/g, "")
+        .replace(/[ \t]{2,}/g, " ");
+    })
+    .trim();
+}
+
+
 function getOutputText(data) {
   if (
     typeof data.output_text === "string" &&
@@ -170,6 +190,29 @@ placeholder 링크가 있다면 제거한다.
 
 15. 마크다운 코드블록은 출력하지 않는다.
 
+16. 본문에 원시 URL을 직접 노출하지 않는다.
+
+17. Markdown 출처 링크와 검색 인용 기호를
+    본문에 출력하지 않는다.
+
+18. 공식 출처 URL은 official-action 버튼과
+    official-source 영역의 a 태그 href 속성에만 넣는다.
+
+19. 기존의 정상적인 공식 출처 링크와
+    실제 발행된 내부 연결글은 유지한다.
+    단, 잘못된 출처는 검증된 공식 출처로 수정한다.
+
+20. 본문에서는 기관명을 자연스럽게 언급하고,
+    독자에게 보이는 링크 문구는 기관명 또는
+    명확한 행동 안내 문구로 작성한다.
+
+21. utm_source=openai 등 불필요한 추적 파라미터를
+    새로 추가하지 않는다.
+
+22. 최종 출력 전에 본문에 노출된 긴 URL과
+    불필요한 출처 문자열이 없는지 확인한다.
+
+
 
 [출력]
 
@@ -231,13 +274,18 @@ placeholder 링크가 있다면 제거한다.
       });
     }
 
-    let fixedHtml = getOutputText(data);
+    
+let fixedHtml = getOutputText(data);
 
-    fixedHtml = fixedHtml
-      .replace(/^```html\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .trim();
+fixedHtml = fixedHtml
+  .replace(/^```html\s*/i, "")
+  .replace(/^```\s*/i, "")
+  .replace(/```\s*$/i, "")
+  .trim();
+
+// 본문에 노출된 불필요한 출처 문자열 정리
+fixedHtml = cleanArticleHtml(fixedHtml);
+
 
     if (!fixedHtml) {
       return res.status(502).json({
