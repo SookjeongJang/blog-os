@@ -209,6 +209,10 @@ window.startWriting = function(id) {
 
   rememberWriterOrigin();
   resetCleanHtml();
+  
+document.getElementById('writerPermalink').value = '';
+document.getElementById('writerPermalink').readOnly = false;
+
 
   currentDraftId = null;
   lastFactCheckResult = null;
@@ -541,23 +545,40 @@ function saveDraft() {
     item => item.id === currentDraftId
   );
 
-  if (existing?.status === '발행완료') {
-    current.permalink = existing.permalink || '';
 
-    document.getElementById('writerPermalink').value =
-      current.permalink;
+if (existing?.status === '발행완료') {
+  current.permalink = existing.permalink || '';
+
+  if (existing.publishedUrl) {
+    try {
+      const path = new URL(existing.publishedUrl).pathname;
+      const match = path.match(/\/([^/]+)\.html$/i);
+
+      if (match) {
+        current.permalink = match[1];
+      }
+    } catch (error) {
+      console.error(error);
+    }
   }
 
-  // 퍼머링크 형식 검사
-  if (
-    current.permalink &&
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(current.permalink)
-  ) {
-    alert('퍼머링크는 영문 소문자, 숫자, 하이픈(-)만 사용해 주세요.');
+  document.getElementById('writerPermalink').value =
+    current.permalink;
+}
 
-    document.getElementById('writerPermalink').focus();
-    return;
-  }
+
+// 퍼머링크 형식 검사
+if (
+  existing?.status !== '발행완료' &&
+  current.permalink &&
+  !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(current.permalink)
+) {
+  alert('퍼머링크는 영문 소문자, 숫자, 하이픈(-)만 사용해 주세요.');
+
+  document.getElementById('writerPermalink').focus();
+  return;
+}
+
 
   const now = new Date().toISOString();
 
@@ -871,6 +892,29 @@ window.currentSourceName = item.source_name || '';
 
   document.getElementById('writerTitle').value =
     item.title || '';
+
+  
+// 저장된 퍼머링크 불러오기
+const permalinkInput =
+  document.getElementById('writerPermalink');
+
+permalinkInput.value = item.permalink || '';
+permalinkInput.readOnly = item.status === '발행완료';
+
+// 기존 발행글의 실제 주소에서 퍼머링크 가져오기
+if (item.status === '발행완료' && item.publishedUrl) {
+  try {
+    const path = new URL(item.publishedUrl).pathname;
+    const match = path.match(/\/([^/]+)\.html$/i);
+
+    if (match) {
+      permalinkInput.value = match[1];
+    }
+  } catch (error) {
+    console.error(error);
+  }
+}
+
 
   document.getElementById('writerPoint').value =
     item.point || '';
@@ -1297,6 +1341,9 @@ window.writeLiveTopic = function(index) {
   rememberWriterOrigin();
   resetCleanHtml();
   
+  document.getElementById('writerPermalink').value = '';
+  document.getElementById('writerPermalink').readOnly = false;
+
   currentDraftId = null;
 
 
