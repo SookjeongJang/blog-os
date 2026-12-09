@@ -1443,6 +1443,176 @@ document.getElementById('copyTitleBtn')?.addEventListener('click', async () => {
 });
 
 
+/* 본문 정리 기능 */
+
+let pendingCleanHtml = null;
+let originalCleanHtml = null;
+
+function resetCleanHtml() {
+  pendingCleanHtml = null;
+  originalCleanHtml = null;
+
+  document.getElementById('cleanHtmlBox')
+    ?.classList.add('hidden');
+
+  document.getElementById('undoCleanHtmlBtn')
+    ?.classList.add('hidden');
+}
+
+document.getElementById('cleanHtmlBtn')
+  ?.addEventListener('click', () => {
+
+    const editor = document.getElementById('writerHtml');
+    const original = editor.value;
+
+    if (!original.trim()) {
+      alert('정리할 글이 없어요.');
+      return;
+    }
+
+    const changes = [];
+
+    const cleaned = original.replace(
+      /<!--[\s\S]*?-->|<[^>]*>|[^<]+/g,
+      part => {
+        if (part.startsWith('<')) return part;
+
+        return part.replace(
+          /\(\s*\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)\s*\)|\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)|\([^()\s]+\.[a-z]{2,}\)\s*\(https?:\/\/[^\s)]+\)/gi,
+          match => {
+            changes.push(match);
+            return '';
+          }
+        );
+      }
+    );
+
+    if (!changes.length) {
+      alert('자동 정리할 출처 문자열이 없어요.');
+      return;
+    }
+
+    pendingCleanHtml = {
+      original,
+      cleaned,
+      draftId: currentDraftId
+    };
+
+    document.getElementById('cleanHtmlSummary')
+      .textContent =
+        `출처 문자열 ${changes.length}개를 발견했어요. 삭제할 내용을 확인해 주세요.`;
+
+    const changesBox =
+      document.getElementById('cleanHtmlChanges');
+
+    changesBox.replaceChildren();
+
+    changes.forEach((item, index) => {
+      const p = document.createElement('p');
+
+      p.textContent = `${index + 1}. ${item}`;
+      p.style.overflowWrap = 'anywhere';
+
+      changesBox.appendChild(p);
+    });
+
+    document.getElementById('cleanHtmlBox')
+      .classList.remove('hidden');
+
+    document.getElementById('cleanHtmlBox')
+      .scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+  });
+
+
+/* 정리 취소 */
+
+document.getElementById('cancelCleanHtmlBtn')
+  ?.addEventListener('click', () => {
+
+    pendingCleanHtml = null;
+
+    document.getElementById('cleanHtmlBox')
+      .classList.add('hidden');
+  });
+
+
+/* 정리 적용 */
+
+document.getElementById('applyCleanHtmlBtn')
+  ?.addEventListener('click', () => {
+
+    if (!pendingCleanHtml) return;
+
+    const editor = document.getElementById('writerHtml');
+
+    if (
+      editor.value !== pendingCleanHtml.original ||
+      currentDraftId !== pendingCleanHtml.draftId
+    ) {
+      alert('글이 변경되었어요. 본문 정리를 다시 실행해 주세요.');
+      resetCleanHtml();
+      return;
+    }
+
+    originalCleanHtml = {
+      original: pendingCleanHtml.original,
+      cleaned: pendingCleanHtml.cleaned,
+      draftId: currentDraftId
+    };
+
+    editor.value = pendingCleanHtml.cleaned;
+
+    pendingCleanHtml = null;
+
+    document.getElementById('cleanHtmlBox')
+      .classList.add('hidden');
+
+    document.getElementById('undoCleanHtmlBtn')
+      .classList.remove('hidden');
+
+    document.getElementById('publishCheckBox')
+      ?.classList.add('hidden');
+
+    alert('본문 정리가 완료됐어요. 확인 후 저장해 주세요.');
+  });
+
+
+/* 정리 전 원본 복원 */
+
+document.getElementById('undoCleanHtmlBtn')
+  ?.addEventListener('click', () => {
+
+    if (!originalCleanHtml) return;
+
+    const editor = document.getElementById('writerHtml');
+
+    if (
+      editor.value !== originalCleanHtml.cleaned ||
+      currentDraftId !== originalCleanHtml.draftId
+    ) {
+      alert('정리 이후 글이 변경되어 자동 복원할 수 없어요.');
+      return;
+    }
+
+    if (!confirm('본문 정리 전 상태로 복원할까요?')) {
+      return;
+    }
+
+    editor.value = originalCleanHtml.original;
+
+    document.getElementById('publishCheckBox')
+      ?.classList.add('hidden');
+
+    resetCleanHtml();
+
+    alert('정리 전 원본으로 복원했어요.');
+  });
+
+
+
 document.getElementById('copyHtmlBtn')?.addEventListener('click', async () => {
   const originalHtml = document.getElementById('writerHtml')?.value || '';
 
