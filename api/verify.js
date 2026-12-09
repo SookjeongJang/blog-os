@@ -57,15 +57,16 @@ export default async function handler(req, res) {
     });
   }
 
-
 const {
   title = "",
+  point = "",
   html = "",
   source_url = "",
   source_name = "",
   mode = "full",
   recheck_items = []
 } = req.body || {};
+
 
 
   if (!title.trim()) {
