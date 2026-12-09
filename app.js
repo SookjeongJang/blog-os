@@ -207,6 +207,9 @@ window.startWriting = function(id) {
   const item = ideas.find(i => i.id === id);
   if (!item) return;
 
+  rememberWriterOrigin();
+  resetCleanHtml();
+
   currentDraftId = null;
   lastFactCheckResult = null;
   lastFactCheckProblems = [];
@@ -825,9 +828,14 @@ window.continueDraft = function(id) {
     draft => draft.id === id
   );
 
-  if (!item) return;
 
-  currentDraftId = item.id;
+if (!item) return;
+
+rememberWriterOrigin();
+resetCleanHtml();
+
+currentDraftId = item.id;
+
 window.currentSourceUrl = item.source_url || '';
 window.currentSourceName = item.source_name || '';
   
@@ -1242,7 +1250,8 @@ window.writeLiveTopic = function(index) {
   if (!t) return;
 
   rememberWriterOrigin();
-
+  resetCleanHtml();
+  
   currentDraftId = null;
 
 
