@@ -243,6 +243,7 @@ function getWriterDraft() {
   return {
     category: document.getElementById('writerCategory').value.trim(),
     title: document.getElementById('writerTitle').value.trim(),
+    permalink: document.getElementById('writerPermalink').value.trim(),
     point: document.getElementById('writerPoint').value.trim(),
     html: document.getElementById('writerHtml').value.trim(),
 
@@ -250,6 +251,7 @@ function getWriterDraft() {
     source_name: window.currentSourceName || ''
   };
 }
+
 
 function getRelatedPublishedDrafts() {
   const current = getWriterDraft();
@@ -525,11 +527,35 @@ window.insertRelatedPost = function(id) {
   showToast('관련 글을 본문에 넣었어요 🔗');
 };
 
+
 function saveDraft() {
   const current = getWriterDraft();
 
   if (!current.title.trim()) {
     alert('제목이 없어요.');
+    return;
+  }
+
+  // 기존 발행글의 퍼머링크 보호
+  const existing = drafts.find(
+    item => item.id === currentDraftId
+  );
+
+  if (existing?.status === '발행완료') {
+    current.permalink = existing.permalink || '';
+
+    document.getElementById('writerPermalink').value =
+      current.permalink;
+  }
+
+  // 퍼머링크 형식 검사
+  if (
+    current.permalink &&
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(current.permalink)
+  ) {
+    alert('퍼머링크는 영문 소문자, 숫자, 하이픈(-)만 사용해 주세요.');
+
+    document.getElementById('writerPermalink').focus();
     return;
   }
 
@@ -558,7 +584,7 @@ function saveDraft() {
     currentDraftId = newDraft.id;
   }
 
-   localStorage.setItem(
+  localStorage.setItem(
     'blogos_drafts',
     JSON.stringify(drafts)
   );
@@ -567,6 +593,7 @@ function saveDraft() {
 
   showToast('초안을 저장했어요');
 }
+
 
 function updateCurrentDraftStatus(status) {
   if (!currentDraftId) return;
@@ -969,8 +996,26 @@ async function generateAiDraft() {
 
     if(!data.html) throw new Error('AI 응답에 HTML이 없어요.');
 
-    document.getElementById('writerHtml').value=data.html;
-    showToast('AI 초안이 완성됐어요 ✨');
+
+document.getElementById('writerHtml').value = data.html;
+
+// 영문 퍼머링크 자동 입력
+const permalinkInput =
+  document.getElementById('writerPermalink');
+
+const generatedPermalink =
+  String(data.permalink || '').trim().toLowerCase();
+
+if (
+  permalinkInput &&
+  !permalinkInput.value.trim() &&
+  /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(generatedPermalink)
+) {
+  permalinkInput.value = generatedPermalink;
+}
+
+showToast('AI 초안이 완성됐어요 ✨');
+
   } catch(error) {
     console.error(error);
     showAiError(error.message||'AI 초안 생성 중 오류가 발생했어요.');
@@ -1620,6 +1665,41 @@ document.getElementById('undoCleanHtmlBtn')
     alert('정리 전 원본으로 복원했어요.');
   });
 
+
+
+/* 퍼머링크 복사 */
+
+document.getElementById('copyPermalinkBtn')
+  ?.addEventListener('click', async () => {
+
+    const input = document.getElementById('writerPermalink');
+    const permalink = input.value.trim();
+
+    if (!permalink) {
+      alert('복사할 퍼머링크가 없어요.');
+      return;
+    }
+
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(permalink)) {
+      alert('영문 소문자, 숫자, 하이픈(-)만 사용해 주세요.');
+      input.focus();
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(permalink);
+
+      showToast('퍼머링크가 복사됐어요 🔗');
+
+    } catch (error) {
+      console.error(error);
+
+      input.focus();
+      input.select();
+
+      alert('자동 복사에 실패했어요. 선택된 주소를 직접 복사해 주세요.');
+    }
+  });
 
 
 document.getElementById('copyHtmlBtn')?.addEventListener('click', async () => {
