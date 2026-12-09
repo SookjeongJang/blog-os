@@ -2282,22 +2282,25 @@ try {
     !lastFactCheckResult;
   lastVerifyWasRecheck = isRecheck;
 
-  const response = await fetch('/api/verify', {
-    method: 'POST',
 
-    headers: {
-      'Content-Type': 'application/json'
-    },
+const response = await fetch('/api/verify', {
+  method: 'POST',
 
-    body: JSON.stringify({
-      title,
-      html,
-      source_url: window.currentSourceUrl || '',
-      source_name: window.currentSourceName || '',
-      mode: isRecheck ? 'recheck' : 'full',
-      recheck_items: isRecheck ? lastFactCheckProblems : []
-    })
-  });
+  headers: {
+    'Content-Type': 'application/json'
+  },
+
+  body: JSON.stringify({
+    title,
+    point: document.getElementById('writerPoint').value.trim(),
+    html,
+    source_url: window.currentSourceUrl || '',
+    source_name: window.currentSourceName || '',
+    mode: isRecheck ? 'recheck' : 'full',
+    recheck_items: isRecheck ? lastFactCheckProblems : []
+  })
+});
+
 
   const data = await response.json().catch(() => ({}));
 
