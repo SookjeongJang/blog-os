@@ -255,7 +255,7 @@ source_url이 없으면 버튼 URL을 절대 만들지 않는다.
 5. HTML 구조
 ========================
 
-HTML 본문만 출력한다.
+13번 최종 출력 형식에 따라 첫 줄에는 PERMALINK를 출력하고, 두 번째 줄부터 HTML 본문을 출력한다.
 
 마크다운 코드블록은 출력하지 않는다.
 
@@ -493,7 +493,40 @@ source_url이 제공됐다면
 9. 글이 필요 이상으로 길지 않은가?
 10. 한 글에 너무 많은 내용을 넣지 않았는가?
 
-검수 후 Blogger용 HTML 본문만 출력한다.
+
+========================
+13. 영문 퍼머링크 생성
+========================
+
+현재 글 제목과 핵심 검색 키워드를 바탕으로
+영문 퍼머링크를 하나 생성한다.
+
+작성 규칙:
+
+- 영문 소문자, 숫자, 하이픈만 사용한다.
+- 핵심 의미가 드러나는 3~6단어를 권장한다.
+- 한글을 그대로 로마자로 옮기지 않는다.
+- 불필요한 연도와 날짜는 제외한다.
+- 연도가 검색 의도에 필수적이라면 포함할 수 있다.
+- 공백, 특수문자, 전체 URL, .html은 사용하지 않는다.
+
+예시:
+
+credit-card-payment-settlement
+electricity-bill-calculation
+hidden-cost-of-free-shipping
+
+최종 출력은 반드시 다음 순서로 작성한다.
+
+첫 번째 줄:
+PERMALINK: 영문-퍼머링크
+
+두 번째 줄부터:
+Blogger용 HTML 본문
+
+퍼머링크를 HTML 본문 안에 넣지 않는다.
+마크다운 코드블록은 사용하지 않는다.
+
 `;
 
   try {
@@ -552,7 +585,24 @@ source_url이 제공됐다면
     }
 
 
+
 let html = getOutputText(data);
+
+let permalink = "";
+
+const permalinkMatch = html.match(
+  /^PERMALINK:[ \t]*([a-z0-9-]+)[ \t]*(?:\r?\n|$)/i
+);
+
+if (permalinkMatch) {
+  permalink = permalinkMatch[1]
+    .toLowerCase()
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  html = html.slice(permalinkMatch[0].length).trim();
+}
+
 
 html = html
   .replace(/^```html\s*/i, "")
@@ -576,9 +626,12 @@ html = cleanArticleHtml(html);
       });
     }
 
-    return res.status(200).json({
-      html
-    });
+
+      return res.status(200).json({
+        html,
+        permalink
+      });
+
 
   } catch (error) {
     console.error(
