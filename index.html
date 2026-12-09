@@ -245,6 +245,33 @@
           <button class="ghost-btn" id="verifyFactsBtn">🔍 사실 검증</button>
         </div>
 
+
+        <div id="cleanHtmlBox" class="publish-check hidden">
+          <h3>🧹 본문 정리</h3>
+        
+          <p id="cleanHtmlSummary">
+            불필요한 출처 문자열을 확인해 주세요.
+          </p>
+        
+          <div id="cleanHtmlChanges"></div>
+        
+          <div class="writer-actions">
+            <button class="ghost-btn" id="cancelCleanHtmlBtn" type="button">
+              취소
+            </button>
+        
+            <button class="primary-btn" id="applyCleanHtmlBtn" type="button">
+              정리 적용
+            </button>
+          </div>
+        </div>
+        
+        <div class="writer-actions">
+          <button class="ghost-btn hidden" id="undoCleanHtmlBtn" type="button">
+            ↶ 정리 전 원본으로 복원
+          </button>
+        </div>
+
         <div id="publishCheckBox" class="publish-check hidden">
           <div class="publish-score-row">
             <div>
