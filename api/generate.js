@@ -1,3 +1,22 @@
+function cleanArticleHtml(html) {
+  return String(html || "")
+    .replace(/<!--[\s\S]*?-->|<[^>]*>|[^<]+/g, part => {
+      // HTML 태그와 광고 주석은 그대로 유지
+      if (part.startsWith("<")) return part;
+
+      // 본문에 노출된 마크다운 출처 제거
+      return part
+        .replace(/\(\s*\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)\s*\)/gi, "")
+        .replace(/\[[^\]]+\]\s*\(https?:\/\/[^\s)]+\)/gi, "")
+        .replace(/\([^()\s]+\.[a-z]{2,}\)\s*\(https?:\/\/[^\s)]+\)/gi, "")
+        .replace(/\(\s*https?:\/\/[^\s)]+\s*\)/gi, "")
+        .replace(/https?:\/\/[^\s<>"')]+/gi, "")
+        .replace(/\(\s*\)/g, "")
+        .replace(/[ \t]{2,}/g, " ");
+    })
+    .trim();
+}
+
 function getOutputText(data) {
   if (typeof data.output_text === "string" && data.output_text.trim()) {
     return data.output_text.trim();
@@ -539,13 +558,18 @@ source_url이 제공됐다면
       });
     }
 
-    let html = getOutputText(data);
 
-    html = html
-      .replace(/^```html\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/```\s*$/i, "")
-      .trim();
+let html = getOutputText(data);
+
+html = html
+  .replace(/^```html\s*/i, "")
+  .replace(/^```\s*/i, "")
+  .replace(/```\s*$/i, "")
+  .trim();
+
+// 본문에 노출된 불필요한 출처 문자열 정리
+html = cleanArticleHtml(html);
+
 
     if (!html) {
       console.error(
