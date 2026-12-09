@@ -26,7 +26,33 @@ function showToast(message) {
   window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
 }
 
+
+
+let currentView = 'home';
+let writerReturnView = 'home';
+let writerReturnScroll = 0;
+
+function rememberWriterOrigin() {
+  writerReturnView = currentView;
+  writerReturnScroll = window.scrollY;
+}
+
+function returnFromWriter() {
+  showView(writerReturnView);
+
+  requestAnimationFrame(() => {
+    window.scrollTo({
+      top: writerReturnScroll,
+      behavior: 'instant'
+    });
+  });
+}
+
+
+
+
 function showView(view) {
+    currentView = view;
   Object.entries(panels).forEach(([key,panel]) => panel.classList.toggle('active', key === view));
   const isHome = view === 'home';
   document.getElementById('homeView').classList.toggle('hidden', !isHome);
@@ -1210,10 +1236,15 @@ function renderLiveTopics() {
   }
 }
 
+
 window.writeLiveTopic = function(index) {
   const t = liveTopics[index];
   if (!t) return;
+
+  rememberWriterOrigin();
+
   currentDraftId = null;
+
 
   window.currentSourceUrl = t.source_url || '';
   window.currentSourceName = t.source_name || '';
