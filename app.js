@@ -1496,15 +1496,19 @@ function runPublishCheck() {
 
   const checks = [];
 
-  function addCheck(label, passed, points, note = '') {
-    checks.push({
-      label,
-      passed,
-      points: passed ? points : 0,
-      max: points,
-      note
-    });
-  }
+
+function addCheck(label, passed, points, note = '', earnedPoints = null) {
+  checks.push({
+    label,
+    passed,
+    points: earnedPoints === null
+      ? (passed ? points : 0)
+      : Math.max(0, Math.min(points, earnedPoints)),
+    max: points,
+    note
+  });
+}
+
 
 
   /* 1. 제목 */
@@ -1581,23 +1585,37 @@ function runPublishCheck() {
   );
 
 
-  /* 6. 글 길이 */
-  const textLength = text.length;
 
-  const lengthGood =
-    textLength >= 600 &&
-    textLength <= 1800;
+/* 6. 글 길이 */
+const textLength = text.length;
 
-  addCheck(
-    '글 길이',
-    lengthGood,
-    10,
-    lengthGood
-      ? `약 ${textLength}자예요. 짧게 읽기 좋은 편이에요.`
-      : textLength < 600
-      ? `약 ${textLength}자예요. 핵심 설명이 너무 짧을 수 있어요.`
-      : `약 ${textLength}자예요. 시리즈로 나눌 수 있는지 확인해 보세요.`
-  );
+const lengthGood = textLength >= 800;
+
+const lengthPoints =
+  textLength < 500 ? 0 :
+  textLength < 800 ? 5 : 10;
+
+let lengthMessage = '';
+
+if (textLength < 500) {
+  lengthMessage = '핵심 설명을 조금 더 보완해 보세요.';
+} else if (textLength < 800) {
+  lengthMessage = '필요한 정보가 충분한지 확인해 보세요.';
+} else if (textLength <= 3000) {
+  lengthMessage = '읽기 좋은 적정 분량이에요.';
+} else if (textLength <= 5000) {
+  lengthMessage = '충분한 정보를 제공하는 글이에요.';
+} else {
+  lengthMessage = '중복 내용과 가독성을 확인해 보세요.';
+}
+
+addCheck(
+  '글 길이',
+  lengthGood,
+  10,
+  `약 ${textLength}자예요. ${lengthMessage}`,
+  lengthPoints
+);
 
 
   /* 7. FAQ */
