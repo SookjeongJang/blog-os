@@ -758,6 +758,9 @@ const keyword = (
 const statusFilter =
   document.getElementById('draftStatusFilter')?.value || 'all';
 
+const categoryFilter =
+document.getElementById('draftCategoryFilter')?.value || 'all';
+
 const filteredDrafts = drafts.filter(item => {
   const searchText = [
     item.title,
@@ -775,7 +778,11 @@ const matchesStatus =
   ) ||
   (item.status || '초안') === statusFilter;
 
-  return matchesKeyword && matchesStatus;
+const matchesCategory =
+  categoryFilter === 'all' ||
+  (String(item.category || '').trim() || '기타') === categoryFilter;
+
+return matchesKeyword && matchesStatus && matchesCategory;
 });
 
 const sortedDrafts = [...filteredDrafts].sort(
