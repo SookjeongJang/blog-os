@@ -2545,6 +2545,150 @@ if (scrollTopBtn) {
   updateScrollTopButton();
 }
 
+/* Blogger 발행글 불러오기 */
+async function syncBloggerPosts() {
+  const btn = document.getElementById('syncBloggerBtn');
+  const status = document.getElementById('bloggerSyncStatus');
+
+  if (!btn || !status) return;
+
+  btn.disabled = true;
+  btn.textContent = '불러오는 중...';
+
+  status.textContent =
+    'Blogger에서 기존 발행글을 불러오고 있어요.';
+
+  try {
+    const response = await fetch('/api/blogger', {
+      cache: 'no-store'
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || 'Blogger 연결에 실패했어요.'
+      );
+    }
+
+    if (!Array.isArray(data.posts)) {
+      throw new Error('게시물 목록을 확인할 수 없어요.');
+    }
+
+    const merged = [...drafts];
+
+    let added = 0;
+    let skipped = 0;
+
+    // 발행 URL 비교용
+    const normalizeUrl = value => {
+      try {
+        const url = new URL(value);
+
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          return '';
+        }
+
+        return (
+          url.hostname.toLowerCase() +
+          url.pathname.replace(/\/+$/, '')
+        );
+      } catch {
+        return '';
+      }
+    };
+
+    for (const post of data.posts) {
+      const postUrl = normalizeUrl(post.publishedUrl);
+
+      if (!post.bloggerId || !post.title || !postUrl) {
+        skipped++;
+        continue;
+      }
+
+      const existing = merged.find(item =>
+        String(item.bloggerId || '') ===
+          String(post.bloggerId) ||
+        normalizeUrl(item.publishedUrl) === postUrl
+      );
+
+      // 기존 콘텐츠는 덮어쓰지 않음
+      if (existing) {
+        skipped++;
+        continue;
+      }
+
+      const permalink =
+        new URL(post.publishedUrl).pathname
+          .split('/')
+          .pop()
+          .replace(/\.html$/i, '');
+
+      merged.push({
+        id: `blogger_${post.bloggerId}`,
+        bloggerId: String(post.bloggerId),
+
+        title: post.title,
+
+        category: Array.isArray(post.labels)
+          ? post.labels.join(' · ') || '기타'
+          : '기타',
+
+        labels: Array.isArray(post.labels)
+          ? post.labels
+          : [],
+
+        point: '',
+        html: '',
+        permalink: permalink,
+
+        status: '발행완료',
+        publishedUrl: post.publishedUrl,
+        publishedAt: post.publishedAt || '',
+        createdAt: post.publishedAt || '',
+        updatedAt:
+          post.updatedAt ||
+          post.publishedAt ||
+          new Date().toISOString(),
+
+        importedFrom: 'blogger'
+      });
+
+      added++;
+    }
+
+    // 저장 성공 후 실제 데이터 반영
+    localStorage.setItem(
+      'blogos_drafts',
+      JSON.stringify(merged)
+    );
+
+    drafts = merged;
+
+    renderDraft();
+
+    status.textContent =
+      `신규 ${added}개 등록 · ${skipped}개 건너뜀` +
+      (data.hasMore ? ' · 추가 조회 필요' : '');
+
+    showToast('Blogger 발행글을 불러왔어요 🎉');
+
+  } catch (error) {
+    console.error(error);
+
+    status.textContent =
+      error.message || '발행글 불러오기에 실패했어요.';
+
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '↻ Blogger 발행글 불러오기';
+  }
+}
+
+document
+  .getElementById('syncBloggerBtn')
+  ?.addEventListener('click', syncBloggerPosts);
+
 /* Blog OS 데이터 백업 */
 function exportBackup() {
   const backupData = {
