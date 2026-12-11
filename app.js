@@ -655,10 +655,61 @@ function updateCurrentDraftStatus(status) {
     JSON.stringify(drafts)
   );
 }
+
+/* 콘텐츠 관리 현황 집계 */
+function renderContentOverview() {
+  const total = drafts.length;
+
+  const published = drafts.filter(
+    item => item.status === '발행완료'
+  ).length;
+
+  const writing = total - published;
+
+  document.getElementById('contentTotalCount').textContent =
+    total.toLocaleString('ko-KR');
+
+  document.getElementById('contentWritingCount').textContent =
+    writing.toLocaleString('ko-KR');
+
+  document.getElementById('contentPublishedCount').textContent =
+    published.toLocaleString('ko-KR');
+
+  const selected =
+    document.getElementById('draftStatusFilter')?.value || 'all';
+
+  document.querySelectorAll('.content-stat').forEach(btn => {
+    const active =
+      btn.dataset.status === selected ||
+      (
+        btn.dataset.status === 'writing' &&
+        ['초안', '검증중', '발행대기'].includes(selected)
+      );
+
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+
+/* 콘텐츠 현황 카드 클릭 */
+document.querySelectorAll('.content-stat').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const filter = document.getElementById('draftStatusFilter');
+
+    if (!filter) return;
+
+    filter.value = btn.dataset.status;
+
+    renderDraft();
+  });
+});
+
 function renderDraft() {
   renderDashboardStats();
   renderLiveTopics();
   renderIdeas();
+  renderContentOverview();
   
   const card = document.getElementById('draftCard');
   const empty = document.getElementById('draftEmpty');
@@ -688,9 +739,13 @@ const filteredDrafts = drafts.filter(item => {
 
   const matchesKeyword = searchText.includes(keyword);
 
-  const matchesStatus =
-    statusFilter === 'all' ||
-    (item.status || '초안') === statusFilter;
+const matchesStatus =
+  statusFilter === 'all' ||
+  (
+    statusFilter === 'writing' &&
+    item.status !== '발행완료'
+  ) ||
+  (item.status || '초안') === statusFilter;
 
   return matchesKeyword && matchesStatus;
 });
