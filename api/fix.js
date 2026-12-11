@@ -64,13 +64,16 @@ export default async function handler(req, res) {
     });
   }
 
-  const {
-    title = "",
-    html = "",
-    verification = null,
-    source_url = "",
-    source_name = ""
-  } = req.body || {};
+
+const {
+  title = "",
+  point = "",
+  html = "",
+  verification = null,
+  source_url = "",
+  source_name = ""
+} = req.body || {};
+
 
   if (!title.trim()) {
     return res.status(400).json({
@@ -128,12 +131,16 @@ export default async function handler(req, res) {
 최소한으로 수정하라.
 
 
+
 제목:
 ${title}
 
+현재 핵심 포인트:
+${point || "없음"}
 
 현재 HTML:
 ${html}
+
 
 
 글감 단계의 공식 출처:
@@ -144,6 +151,19 @@ URL: ${source_url || "없음"}
 사실 검증에서 문제가 된 항목:
 ${JSON.stringify(problems, null, 2)}
 
+
+[제목·핵심 포인트·본문 통합 수정 원칙]
+
+- 사실 검증에서 발견된 문제만 수정한다.
+- 제목에 사실 오류가 없다면 기존 제목을 그대로 유지한다.
+- 제목에 잘못된 날짜, 금액, 수치, 조건이 있다면 바로잡는다.
+- 핵심 포인트의 잘못된 사실도 함께 수정한다.
+- 핵심 포인트의 작성 지시와 유효한 정보는 유지한다.
+- 제목과 핵심 포인트, 본문의 핵심 사실을 일치시킨다.
+- 근거가 부족한 사실을 추측해서 수정하지 않는다.
+- 검색 의도와 기존 글의 주제를 변경하지 않는다.
+- 기존 퍼머링크와 발행 주소는 변경하지 않는다.
+- 수정할 필요가 없는 내용은 원문 그대로 유지한다.
 
 [수정 원칙]
 
@@ -214,9 +234,27 @@ placeholder 링크가 있다면 제거한다.
 
 
 
-[출력]
 
-수정된 Blogger용 HTML 본문만 출력한다.
+[최종 출력 규칙]
+
+수정 결과는 반드시 JSON 객체로 반환한다.
+
+반환 항목:
+
+- title: 수정된 제목
+- point: 수정된 핵심 포인트
+- html: 수정된 Blogger용 HTML 본문
+
+수정할 필요가 없는 항목은 기존 내용을 그대로 반환한다.
+
+기존 핵심 포인트가 비어 있다면 빈 문자열로 반환한다.
+
+세 항목을 모두 반환하며 누락하지 않는다.
+
+HTML 본문에는 제목이나 핵심 포인트를 중복 삽입하지 않는다.
+
+JSON 외에 설명이나 마크다운 코드블록을 출력하지 않는다.
+
 `;
 
   try {
@@ -252,9 +290,35 @@ placeholder 링크가 있다면 제거한다.
             }
           ],
 
-          input: prompt,
 
-          max_output_tokens: 5000
+input: prompt,
+
+text: {
+  format: {
+    type: "json_schema",
+    name: "blog_fact_fix",
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["title", "point", "html"],
+      properties: {
+        title: {
+          type: "string"
+        },
+        point: {
+          type: "string"
+        },
+        html: {
+          type: "string"
+        }
+      }
+    }
+  }
+},
+
+max_output_tokens: 6000
+
         })
       }
     );
@@ -275,9 +339,37 @@ placeholder 링크가 있다면 제거한다.
     }
 
     
-let fixedHtml = getOutputText(data);
 
-fixedHtml = fixedHtml
+const outputText = getOutputText(data);
+
+let result;
+
+try {
+  result = JSON.parse(outputText);
+} catch (error) {
+  console.error("Fix JSON parse error:", error);
+
+  return res.status(502).json({
+    error: "수정 결과를 읽지 못했어요. 다시 시도해 주세요."
+  });
+}
+
+// 수정 결과 형식 확인
+if (
+  !result ||
+  typeof result.title !== "string" ||
+  typeof result.point !== "string" ||
+  typeof result.html !== "string" ||
+  !result.title.trim() ||
+  !result.html.trim()
+) {
+  return res.status(502).json({
+    error: "수정 결과가 올바르지 않아요."
+  });
+}
+
+// 수정된 HTML 정리
+let fixedHtml = result.html
   .replace(/^```html\s*/i, "")
   .replace(/^```\s*/i, "")
   .replace(/```\s*$/i, "")
@@ -286,17 +378,19 @@ fixedHtml = fixedHtml
 // 본문에 노출된 불필요한 출처 문자열 정리
 fixedHtml = cleanArticleHtml(fixedHtml);
 
+if (!fixedHtml) {
+  return res.status(502).json({
+    error: "수정된 HTML을 받지 못했어요."
+  });
+}
 
-    if (!fixedHtml) {
-      return res.status(502).json({
-        error:
-          "수정된 HTML을 받지 못했어요. 다시 시도해 주세요."
-      });
-    }
+// 통합 수정 결과 반환
+return res.status(200).json({
+  title: result.title.trim(),
+  point: result.point.trim(),
+  html: fixedHtml
+});
 
-    return res.status(200).json({
-      html: fixedHtml
-    });
 
   } catch (error) {
     console.error(
