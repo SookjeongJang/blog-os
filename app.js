@@ -2253,6 +2253,28 @@ if (needsManualReview) {
     `;
   }
 
+  /* 반복 수정 방지 안내 */
+
+if (needsManualReview) {
+  html += `
+    <div class="fact-problem-box">
+      <strong>🔎 마지막 확인이 필요해요</strong>
+      <p>
+        AI 수정과 재검증을 진행했지만
+        아직 확인이 필요한 내용이 남아 있어요.
+      </p>
+      <p>
+        위 공식 출처를 직접 확인하고
+        필요한 부분만 수정해 주세요.
+      </p>
+      <p>
+        불필요한 반복 수정과 API 비용을 줄이기 위해
+        이번 검증의 AI 수정은 여기서 종료해요.
+      </p>
+    </div>
+  `;
+}
+  
   resultsEl.innerHTML = html;
 
   box.classList.remove('hidden');
