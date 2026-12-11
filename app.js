@@ -64,7 +64,26 @@ function showView(view) {
   });
 
   if (view === 'content') renderDraft();
+  if (view === 'writer') updatePublishButton();
+  
   window.scrollTo({top:0,behavior:'instant'});
+}
+
+function updatePublishButton() {
+  const btn = document.getElementById('publishDraftBtn');
+
+  if (!btn) return;
+
+  const item = drafts.find(
+    draft => draft.id === currentDraftId
+  );
+
+  btn.disabled = !item;
+
+  btn.textContent =
+    item?.status === '발행완료'
+      ? '🔗 발행 링크 수정'
+      : '🔗 발행하기 (링크 저장)';
 }
 
 function escapeHtml(v) {
@@ -610,9 +629,11 @@ if (
     JSON.stringify(drafts)
   );
 
-  renderDraft();
+renderDraft();
 
-  showToast('초안을 저장했어요');
+updatePublishButton();
+
+showToast('초안을 저장했어요');
 }
 
 
@@ -811,7 +832,8 @@ window.markDraftPublished = function(id) {
   if (!item) return;
 
   const url = prompt(
-    '발행한 글 주소를 붙여넣어 주세요.'
+    '발행한 글 주소를 붙여넣어 주세요.',
+    item.publishedUrl || ''
   );
 
   if (url === null) return;
@@ -844,6 +866,20 @@ window.markDraftPublished = function(id) {
 
   showToast('발행완료로 저장했어요 🎉');
 };
+
+document.getElementById('publishDraftBtn')
+  ?.addEventListener('click', () => {
+
+    if (!currentDraftId) {
+      alert('먼저 초안을 저장해 주세요.');
+      return;
+    }
+
+    window.markDraftPublished(currentDraftId);
+
+    updatePublishButton();
+
+  });
 
 window.connectNextPost = function(parentId, childId) {
   const parent = drafts.find(item => item.id === parentId);
