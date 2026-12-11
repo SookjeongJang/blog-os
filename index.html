@@ -366,13 +366,48 @@
       </article>
     </section>
 
-    <section class="panel" id="contentPanel">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker">CONTENT</p>
-          <h3>저장된 초안</h3>
-        </div>
-      </div>
+<section class="panel" id="contentPanel">
+  <div class="section-head">
+    <div>
+      <p class="section-kicker">CONTENT MANAGEMENT</p>
+      <h3>콘텐츠 관리</h3>
+    </div>
+  </div>
+
+  <!-- 콘텐츠 현황 -->
+  <div class="content-overview">
+
+    <button
+      type="button"
+      class="content-stat active"
+      data-status="all"
+    >
+      <span>전체 콘텐츠</span>
+      <strong id="contentTotalCount">0</strong>
+      <small>전체 보기</small>
+    </button>
+
+    <button
+      type="button"
+      class="content-stat"
+      data-status="writing"
+    >
+      <span>작성 중</span>
+      <strong id="contentWritingCount">0</strong>
+      <small>미발행 콘텐츠</small>
+    </button>
+
+    <button
+      type="button"
+      class="content-stat"
+      data-status="발행완료"
+    >
+      <span>발행 완료</span>
+      <strong id="contentPublishedCount">0</strong>
+      <small>발행글 보기</small>
+    </button>
+
+  </div>
 
       <!-- Blogger 발행글 연동 -->
       <div class="backup-toolbar">
