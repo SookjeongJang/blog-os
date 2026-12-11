@@ -461,7 +461,15 @@
     aria-label="콘텐츠 검색"
     oninput="renderDraft()"
   >
-
+<select
+  id="draftCategoryFilter"
+  class="draft-status-filter"
+  aria-label="카테고리 필터"
+  onchange="renderDraft()"
+>
+  <option value="all">전체 카테고리</option>
+</select>
+  
   <select
     id="draftStatusFilter"
     class="draft-status-filter"
