@@ -656,6 +656,33 @@ function updateCurrentDraftStatus(status) {
   );
 }
 
+/* 콘텐츠 카테고리 자동 추출 */
+function renderDraftCategories() {
+  const select = document.getElementById('draftCategoryFilter');
+
+  if (!select) return;
+
+  const selected = select.value || 'all';
+
+  const categories = [...new Set(
+    drafts.map(item =>
+      String(item.category || '').trim() || '기타'
+    )
+  )].sort((a, b) => a.localeCompare(b, 'ko'));
+
+  select.replaceChildren(
+    new Option('전체 카테고리', 'all')
+  );
+
+  categories.forEach(category => {
+    select.add(new Option(category, category));
+  });
+
+  select.value = categories.includes(selected)
+    ? selected
+    : 'all';
+}
+
 /* 콘텐츠 관리 현황 집계 */
 function renderContentOverview() {
   const total = drafts.length;
@@ -710,6 +737,7 @@ function renderDraft() {
   renderLiveTopics();
   renderIdeas();
   renderContentOverview();
+  renderDraftCategories();
   
   const card = document.getElementById('draftCard');
   const empty = document.getElementById('draftEmpty');
