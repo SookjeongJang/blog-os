@@ -2140,20 +2140,29 @@ if (incorrectCount > 0) {
 
 /* 문제가 있을 때만 수정 버튼 표시 */
 
+/* 최초 검증에서만 AI 수정 버튼 표시 */
+
 const fixActions =
   document.getElementById('factFixActions');
 
-if (fixActions) {
-  const hasProblem =
-    incorrectCount > 0 ||
-    needsCheckCount > 0;
+const hasProblem =
+  problems.length > 0 ||
+  incorrectCount > 0 ||
+  needsCheckCount > 0;
 
+const needsManualReview =
+  lastVerifyWasRecheck && hasProblem;
+
+if (fixActions) {
   fixActions.classList.toggle(
     'hidden',
-    !hasProblem
+    !hasProblem || needsManualReview
   );
 }
 
+if (needsManualReview) {
+  statusEl.textContent = '⚠ 직접 확인 필요';
+}
   summaryEl.textContent =
     `확인 ${result.verified_count || 0} · ` +
     `확인 필요 ${result.needs_check_count || 0} · ` +
@@ -2367,10 +2376,13 @@ async function fixVerifiedFacts() {
         'Content-Type': 'application/json'
       },
 
-      body: JSON.stringify({
-        title,
-        html,
-        verification: lastFactCheckResult,
+
+        body: JSON.stringify({
+          title,
+          point: document.getElementById('writerPoint').value.trim(),
+          html,
+          verification: lastFactCheckResult,
+
         source_url: window.currentSourceUrl || '',
         source_name: window.currentSourceName || ''
       })
@@ -2385,12 +2397,31 @@ async function fixVerifiedFacts() {
       );
     }
 
-    if (!data.html) {
-      throw new Error('수정된 글을 받지 못했어요.');
-    }
 
-    /* 수정된 HTML로 교체 */
-    document.getElementById('writerHtml').value = data.html;
+/* 통합 수정 결과 확인 */
+if (
+  typeof data.title !== 'string' ||
+  typeof data.point !== 'string' ||
+  typeof data.html !== 'string' ||
+  !data.title.trim() ||
+  !data.html.trim()
+) {
+  throw new Error('올바른 수정 결과를 받지 못했어요.');
+}
+
+/* 수정된 제목, 핵심 포인트, 본문 반영 */
+document.getElementById('writerTitle').value = data.title;
+document.getElementById('writerPoint').value = data.point;
+document.getElementById('writerHtml').value = data.html;
+
+/* 이전 본문 정리 기록 초기화 */
+resetCleanHtml();
+
+/* 기존 발행 준비도 검사 초기화 */
+document
+  .getElementById('publishCheckBox')
+  ?.classList.add('hidden');
+
 
     /* 기존 검증 결과는 더 이상 유효하지 않음 */
     lastFactCheckResult = null;
