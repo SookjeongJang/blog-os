@@ -629,9 +629,9 @@ if (
     JSON.stringify(drafts)
   );
 
-renderDraft();
-
 updatePublishButton();
+
+renderDraft();
 
 showToast('초안을 저장했어요');
 }
