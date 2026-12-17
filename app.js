@@ -1883,16 +1883,27 @@ document.getElementById('copyHtmlBtn')?.addEventListener('click', async () => {
     return;
   }
 
-  const safeHtml = originalHtml
-    .replace(
-      /<div class="related-button">[\s\S]*?href="INTERNAL_LINK_[^"]*"[\s\S]*?<\/div>/gi,
-      ''
-    )
-    .replace(
-      /<a[^>]*href="INTERNAL_LINK_[^"]*"[^>]*>[\s\S]*?<\/a>/gi,
-      ''
-    )
-    .trim();
+  const temp = document.createElement('template');
+  temp.innerHTML = originalHtml;
+
+  // 미발행 추천 글 영역 제거
+  temp.content.querySelectorAll('.series-next')
+    .forEach(el => el.remove());
+
+  // 실제 주소가 없는 연결글 제거
+  temp.content.querySelectorAll('a[href^="INTERNAL_LINK_"]')
+    .forEach(link => {
+      const block = link.closest('.related-button');
+
+      if (block) {
+        block.remove();
+      } else {
+        link.remove();
+      }
+    });
+
+  const safeHtml = temp.innerHTML.trim();
+
 
   await navigator.clipboard.writeText(safeHtml);
 
