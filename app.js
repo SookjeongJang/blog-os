@@ -2593,7 +2593,13 @@ document
       .getElementById('factFixActions')
       ?.classList.add('hidden');
 
-    showToast('검증 결과를 반영해서 수정했어요 ✨');
+showToast('수정 완료! 자동 재검증을 시작해요 ✨');
+
+if (btn) {
+  btn.textContent = '🔍 수정된 내용 재검증 중...';
+}
+
+await verifyFacts();
 
   } catch (error) {
     console.error(error);
